@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Roamboard Setup</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';font-src data:;img-src data:">
+<style>
+/*FONTS*/
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;user-select:none;-webkit-user-select:none}
+body{position:relative;background:#0b1f2a;color:#eef5f7;font:500 15px/1.45 "Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif}
+/* A soft field of color under the glass, so the window has depth without needing to see through it. */
+.field{position:absolute;inset:0;background:radial-gradient(420px 340px at 88% 8%,#4f6f73,transparent 72%),radial-gradient(560px 300px at 92% 104%,#74452f,transparent 74%),radial-gradient(520px 420px at 46% 40%,#1c4759,transparent 76%),linear-gradient(#123140,#0b1f2a)}
+[data-drag]{app-region:drag}button,.pane:not([data-drag]){app-region:no-drag}
+.glass,.glass body{background:none}.glass .field{opacity:.8}
+[hidden]{display:none!important}
+button{all:unset;box-sizing:border-box;cursor:pointer}
+button:focus-visible{outline:2px solid #c4e6f3;outline-offset:3px}
+.go{height:48px;padding:0 26px;border-radius:99px;background:#c4e6f3;color:#0b202b;font-weight:600;display:inline-grid;place-items:center;white-space:nowrap;transition:background .16s,transform .16s,opacity .2s}.go:hover{background:#e0f3fa}.go:active{transform:scale(.97)}.go[disabled]{opacity:.45;pointer-events:none}
+.go.soft{background:#ffffff1f;color:#eef5f7}.go.soft:hover{background:#ffffff33}
+.ctl{position:absolute;top:14px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;transition:background .16s;z-index:9}.ctl:hover{background:#ffffff1f}
+/* ---------- the board on the left ---------- */
+.board{position:absolute;left:16px;top:16px;width:400px;bottom:16px;border-radius:20px;overflow:hidden;background-color:var(--bg);background-image:var(--pat);background-size:var(--ps);color:var(--ink);transition:background-color .45s}
+.stage{position:absolute;inset:0;transition:opacity .4s,transform .7s cubic-bezier(.4,0,.2,1)}
+.m{font-family:"Roam Marker","Segoe Print",cursive;font-weight:700}
+.board svg{overflow:visible}
+.abs{position:absolute;left:0;top:0}
+.note{width:128px;height:128px;padding:14px 15px;color:#1d1d1c;font-size:20px;line-height:1.24;border-radius:3px 3px 3px 13px;box-shadow:0 5px 14px #0000002e}
+.pic{border-radius:7px;overflow:hidden;width:100%;height:100%;display:block}
+.sel{position:absolute;inset:-1px;border:1.5px solid #6fc3e0;border-radius:8px;opacity:0;transition:opacity .16s}.sel i{position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #6fc3e0;margin:-6px}.sel i:nth-child(1){left:0;top:0}.sel i:nth-child(2){left:100%;top:0}.sel i:nth-child(3){left:0;top:100%}.sel i:nth-child(4){left:100%;top:100%}
+#all{position:absolute;inset:0;transform-origin:0 0;transition:transform .5s cubic-bezier(.3,1.1,.4,1)}
+.show .sel{opacity:1}
+.tip{position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);font:600 12px/1 "Segoe UI Variable Text","Segoe UI",Inter,sans-serif;padding:6px 9px;border-radius:9px;background:#0a1c26;color:#eef5f7;white-space:nowrap;opacity:0;transition:opacity .16s;font-variant-numeric:tabular-nums}.show .tip{opacity:1}
+.caret{display:inline-block;width:2px;height:1.05em;margin-left:1px;vertical-align:-.16em;background:#1d1d1c;border-radius:2px}
+.dock{position:absolute;display:flex;align-items:center;justify-content:space-around;border-radius:99px;background:rgb(6 20 28/.84);color:#eef5f7;padding:4px;transition:left .5s cubic-bezier(.3,1.1,.4,1),top .5s cubic-bezier(.3,1.1,.4,1),opacity .3s;z-index:3}
+.dock span{position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;transition:background .22s}.dock span.on{background:#ffffff2e}
+.cursor{z-index:4;filter:drop-shadow(0 2px 3px #0006)}
+.hide .stage{opacity:0;transform:scale(.93)}.hide .dock{opacity:0}
+.logo{position:absolute;left:35px;top:92px;width:330px;height:330px;opacity:0;transition:opacity .35s}.run .logo{opacity:1}
+.tile{position:absolute;left:43px;top:100px;width:314px;height:314px;border-radius:68px;background:linear-gradient(#ffffff38 0 0) 25% 0/3px 100% no-repeat,linear-gradient(#ffffff38 0 0) 50% 0/3px 100% no-repeat,linear-gradient(#ffffff38 0 0) 75% 0/3px 100% no-repeat,linear-gradient(#ffffff38 0 0) 0 25%/100% 3px no-repeat,linear-gradient(#ffffff38 0 0) 0 50%/100% 3px no-repeat,linear-gradient(#ffffff38 0 0) 0 75%/100% 3px no-repeat,#4a4a48;opacity:0;transform:scale(.86)}
+.logo path{transition:stroke .4s}.done .logo .pen{stroke:#fbfaf6}.done .logo .track{opacity:0}
+.done .tile{opacity:1;transform:none;transition:opacity .4s .1s,transform .7s cubic-bezier(.25,1.35,.4,1) .1s}.done .logo,.done .tile{scale:.72}.logo,.tile{transition:opacity .35s,transform .7s cubic-bezier(.25,1.35,.4,1),scale .7s cubic-bezier(.3,1.1,.4,1)}
+/* ---------- the questions on the right ---------- */
+.pane{position:absolute;left:452px;right:36px;top:40px;bottom:36px;display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateX(26px);transition:opacity .26s,transform .46s cubic-bezier(.2,.9,.3,1),visibility 0s .26s}
+.pane.past{transform:translateX(-26px)}.pane.now{opacity:1;visibility:visible;transform:none;transition:opacity .34s .08s,transform .5s cubic-bezier(.2,.9,.3,1) .04s,visibility 0s}
+h1{font-size:26px;font-weight:600;line-height:1.22;margin:0;padding-right:74px;text-wrap:balance}
+.sub{color:#d3e2e8;margin:10px 0 0}
+.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}.foot>:last-child{margin-left:auto}
+.looks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}.looks button{height:72px;border-radius:16px;transition:transform .18s,box-shadow .18s;background-size:9px 9px}.looks button:hover{transform:scale(1.05)}.looks button[aria-checked=true]{box-shadow:0 0 0 3px #c4e6f3}
+.lname{margin:24px 0 0;color:#d3e2e8}
+.seg{display:flex;gap:4px;padding:4px;border-radius:99px;background:rgb(6 20 28/.5);margin-top:26px}.seg button{flex:1;text-align:center;padding:10px 0;border-radius:99px;transition:background .18s}.seg button:hover{background:#ffffff14}.seg button[aria-checked=true]{background:#ffffff2e}
+.dirs{margin:18px -12px 0;display:grid;gap:2px}.dirs button{display:flex;gap:14px;align-items:center;padding:12px 14px;border-radius:18px;transition:background .16s;min-width:0}.dirs button:hover{background:#ffffff12}.dirs button[aria-checked=true]{background:#ffffff1f}.dirs span{min-width:0;flex:1}.dirs b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dirs:has(button:nth-child(4)){margin-top:12px}.dirs:has(button:nth-child(4)) button{padding:8px 14px}.dirs small{display:block;font-size:13px;color:#b9cdd5}.dirs svg{flex:none}
+.sw{display:flex;align-items:center;gap:10px;color:#d3e2e8;margin-top:16px;width:max-content}.sw i{width:36px;height:22px;border-radius:99px;position:relative;background:#ffffff2e;transition:background .18s}.sw i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s cubic-bezier(.3,1.3,.5,1)}.sw[aria-checked=true] i{background:#7fb9cf}.sw[aria-checked=true] i::after{transform:translateX(14px)}
+.say{min-height:22px;margin:10px 0 12px;color:#f3c9a8;font-size:14px}
+.big{font-size:64px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.mid{justify-content:center}.mid .sub{font-size:17px;margin-top:8px}.mid .row{display:flex;gap:10px;margin-top:28px}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="field" data-drag></div>
+<div class="board" data-drag aria-hidden="true">
+ <div class="stage"><div id="all">
+  <div class="abs m" id="title" style="font-size:36px;line-height:1.1">Trip to Lisbon</div>
+  <svg class="abs" id="ink" width="1" height="1" fill="none" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path id="under" pathLength="100" d="M46 82c40-9 66 5 104-2s62-8 96-1"/><path id="arrow" pathLength="100" d="M122 300c4 32 32 52 78 50"/><path id="head" pathLength="100" d="M185 337l15 13-16 12"/><path id="loop" pathLength="100" stroke="#6fc3e0" d="M48 424c22-46 42-50 44-14s18 26 36-6 32-20 28 8 20 26 48-12"/></svg>
+  <div class="abs" id="pic"><svg class="pic" viewBox="0 0 196 150" preserveAspectRatio="none"><rect width="196" height="150" fill="#86a9ac"/><circle id="sun" cx="146" cy="42" r="16" fill="#f3dcb6"/><path d="M0 98c40-34 70-26 104 0s62 20 92-8v60H0z" fill="#c98a5e"/><path d="M0 118c50-20 84-8 118 4s54 4 78-8v36H0z" fill="#8a4f3c"/></svg><div class="sel"><i></i><i></i><i></i><i></i></div><div class="tip" id="size"></div></div>
+  <div class="abs" id="n1"><div class="note m" style="background:#e6bb5e"><span id="typed"></span><i class="caret" id="caret"></i></div><div class="sel"><i></i><i></i><i></i><i></i></div></div>
+  <div class="abs" id="n2"><div class="note m" style="background:#dc8468">Ask Mia<br>about<br>trains</div><div class="sel"><i></i><i></i><i></i><i></i></div></div>
+  <svg class="abs cursor" id="cursor" width="24" height="24" viewBox="0 0 24 24"><path d="M4 2.6 20 11l-6.9 2L9.7 19.5z" fill="#fbfaf6" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg>
+ </div></div>
+ <div class="dock"></div>
+ <div class="tile"></div>
+ <svg class="logo" viewBox="0 0 256 256" fill="none" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path class="track" stroke="var(--track)" d="LOGO"/><path class="pen" stroke="var(--ink)" pathLength="100" stroke-dasharray="100 200" stroke-dashoffset="100" d="LOGO"/></svg>
+</div>
+<button class="ctl" id="min" aria-label="Minimize" style="right:54px"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 8h10"/></svg></button>
+<button class="ctl" id="close" aria-label="Close" style="right:14px"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
+<main>
+ <section class="pane" id="p0"><h1>What do you like to draw on?</h1><p class="lname" id="lname" aria-live="polite"></p><div class="looks" role="radiogroup" aria-label="Surface"></div><div class="foot"><button class="go soft" id="quick" hidden>Update now</button><button class="go" data-to="1">Next</button></div></section>
+ <section class="pane" id="p1"><h1>Where should the toolbar sit?</h1><div class="seg" role="radiogroup" aria-label="Toolbar"></div><p class="sub" style="margin-top:18px">You can drag it to another side at any time.</p><div class="foot"><button class="go soft" data-to="0">Back</button><button class="go" data-to="2">Next</button></div></section>
+ <section class="pane" id="p2"><h1>Where should it be installed?</h1><div class="dirs" role="radiogroup" aria-label="Folder"></div><button class="sw" id="desk" role="switch"><i></i>Desktop shortcut</button><div class="say" id="say" role="alert"></div><div class="foot"><button class="go soft" data-to="1">Back</button><button class="go" id="install">Install</button></div></section>
+ <section class="pane mid" id="p3" data-drag><div class="big" id="pct" role="progressbar" aria-label="Installing">0%</div><p class="sub" id="doing">Putting everything in place</p></section>
+ <section class="pane mid" id="p4" data-drag><h1 style="font-size:34px" id="fin">Ready to draw</h1><p class="sub" id="finsub"></p><div class="row"><button class="go" id="open">Open Roamboard</button></div></section>
+ <section class="pane mid" id="p5" data-drag><h1 id="bad"></h1><p class="sub" id="badsub"></p><div class="row"><button class="go" id="retry">Try again</button><button class="go soft" data-to="2">Back</button></div></section>
+</main>
+<script>
+'use strict';
+const $ = (q) => document.querySelector(q), $$ = (q) => [...document.querySelectorAll(q)], clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const host = window.chrome?.webview, tell = (m) => (host ? host.postMessage(m) : window.demo?.(m));
+const LOOKS = { night: ['Night blue', '#0f2835', 'dots', 1], graphite: ['Graphite', '#2b2d2f', 'grid', 1], mat: ['Cutting mat', '#4a4a48', 'grid', 1], white: ['Whiteboard', '#f3f3ef', 'dots', 0], black: ['Blackboard', '#161616', 'dots', 1], plan: ['Blueprint', '#27486b', 'grid', 1], kraft: ['Kraft paper', '#c39a66', 'fibre', 0], wood: ['Wooden board', '#7b5036', 'grain', 1] };
+const SIDES = [['left', 'Left'], ['bottom', 'Bottom'], ['right', 'Right'], ['top', 'Top']], TOOLS = ['cursor', 'note', 'text-t', 'shapes', 'scribble', 'image'], ICONS = /*ICONS*/{};
+const S = { look: 'night', side: 'bottom', dir: '', desk: true, dirs: [], step: 0, installed: false };
+const icon = (n, s = 18) => `<svg viewBox="0 0 256 256" width="${s}" height="${s}" fill="currentColor" aria-hidden="true"><path d="${ICONS[n] || ''}"/></svg>`;
+const pattern = (p, light, z = 1) => { const c = light ? '#ffffff' : '#000000', g = 24 * z + 'px'; return { dots: [`radial-gradient(circle,${c}38 ${1.1 * z}px,transparent ${1.4 * z}px)`, `${g} ${g}`], grid: [`linear-gradient(${c}18 1px,transparent 1px),linear-gradient(90deg,${c}18 1px,transparent 1px)`, `${g} ${g}`], fibre: [`repeating-linear-gradient(12deg,#fff3dc12 0 1px,transparent 1px 7px),repeating-linear-gradient(101deg,#46290e12 0 1px,transparent 1px 11px)`, 'auto'], grain: [`repeating-linear-gradient(1.2deg,#1d0d0430 0 1.5px,transparent 1.5px 5px,#ffe2be10 5px 6px,transparent 6px 13px)`, 'auto'] }[p]; };
+
+/* ---------- choices ---------- */
+function paint() {
+  const [n, bg, p, light] = LOOKS[S.look], [img, size] = pattern(p, light), r = document.documentElement.style;
+  r.setProperty('--bg', bg); r.setProperty('--pat', img); r.setProperty('--ps', size); r.setProperty('--ink', light ? '#f7f6f1' : '#232322'); r.setProperty('--track', light ? '#ffffff26' : '#00000022'); $('#lname').textContent = n;
+  const w = 400, H = 524, d = $('.dock').style, L = 244, T = 46, m = 14, at = { left: [m, (H - L) / 2], right: [w - T - m, (H - L) / 2], top: [(w - L) / 2, m], bottom: [(w - L) / 2, H - T - m] }[S.side], up = S.side === 'left' || S.side === 'right';
+  d.left = at[0] + 'px'; d.top = at[1] + 'px'; d.width = (up ? T : L) + 'px'; d.height = (up ? L : T) + 'px'; d.flexDirection = up ? 'column' : 'row';
+  // The things on the board make room for the toolbar, as they would on a real one.
+  $('#all').style.transform = { left: 'translate(44px,38px) scale(.88)', right: 'translate(-20px,38px) scale(.88)', top: 'translate(6px,48px) scale(.96)', bottom: 'translate(6px,0) scale(.96)' }[S.side];
+  for (const [q, v] of [['.looks', S.look], ['.seg', S.side], ['.dirs', S.dir]]) for (const b of $(q).children) { const on = b.dataset.v === v; b.setAttribute('aria-checked', on); b.tabIndex = on || (!v && b === $(q).firstChild) ? 0 : -1; }
+  $('#desk').setAttribute('aria-checked', S.desk); $('#install').disabled = !!S.wait;
+}
+const radio = (box, list, html, pick) => { $(box).replaceChildren(...list.map(([v, l]) => { const b = document.createElement('button'); b.type = 'button'; b.role = 'radio'; b.dataset.v = v; b.setAttribute('aria-label', l); html(b, v, l); b.onclick = () => pick(v); return b; })); };
+for (const q of ['.looks', '.seg', '.dirs']) $(q).addEventListener('keydown', (e) => { const l = [...$(q).children], d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const n = l[(l.indexOf(document.activeElement) + d + l.length) % l.length]; n.focus(); if (n.dataset.v !== 'browse') n.click(); });
+radio('.looks', Object.entries(LOOKS).map(([k, v]) => [k, v[0]]), (b, k) => { const [n, bg, p, light] = LOOKS[k], [img, size] = pattern(p, light, 0.42); b.title = n; b.style.backgroundColor = bg; b.style.backgroundImage = img; b.style.backgroundSize = size; }, (v) => { S.look = v; paint(); });
+radio('.seg', SIDES, (b, v, l) => { b.textContent = l; }, (v) => { S.side = v; paint(); });
+const short = (d) => { const p = d.split('\\'); return p.length > 4 && d.length > 34 ? `${p[0]}\\…\\${p.slice(-2).join('\\')}` : d; };
+function folders() {
+  const l = [...S.dirs]; if (S.dir && !l.some((q) => q[0] === S.dir)) l.push([S.dir, 'Your choice']); l.push(['browse', '']);
+  radio('.dirs', l.map((q) => [q[0], q[0] === 'browse' ? 'Choose another folder' : `${q[0]}. ${q[1]}`]), (b, v) => {
+    const i = l.find((q) => q[0] === v); b.innerHTML = icon(v === 'browse' ? 'folder-open' : 'folder', 24) + '<span><b></b><small></small></span>'; b.querySelector('b').textContent = v === 'browse' ? 'Choose another folder…' : short(v); b.querySelector('small').textContent = v === 'browse' ? 'A Roamboard folder is made inside it' : i[1]; if (v !== 'browse') b.title = v;
+  }, (v) => { if (v === 'browse') return tell({ cmd: 'browse', dir: S.dir }); S.dir = v; ask(); });
+  paint();
+}
+function ask() { S.wait = true; $('#say').textContent = ''; paint(); tell({ cmd: 'check', dir: S.dir }); }
+function go(n) { S.step = n; $$('.pane').forEach((p, k) => { p.classList.toggle('now', k === n); p.classList.toggle('past', k < n); }); document.body.dataset.step = n; const b = $('.board').classList; b.toggle('hide', n > 2); b.toggle('run', n === 3 || n === 4 || n === 5); b.toggle('done', n === 4); if (n < 3) wake(); $('#close').hidden = n === 3; const f = $(`#p${n} .go:not(.soft):not([hidden])`); if (f && document.activeElement !== document.body) setTimeout(() => f.focus({ preventScroll: true }), 60); }
+function start(close) { line = 0; shown = 0; goal = 0; pen(0); go(3); tell({ cmd: 'install', dir: S.dir, look: S.look, side: S.side, desk: S.desk, close: close === true }); drawLine(); }
+$$('[data-to]').forEach((b) => (b.onclick = () => go(+b.dataset.to)));
+$('#desk').onclick = () => { S.desk = !S.desk; paint(); }; $('#install').onclick = $('#quick').onclick = () => start(); $('#retry').onclick = () => start(S.close);
+$('#close').onclick = () => tell({ cmd: 'close' }); $('#min').onclick = () => tell({ cmd: 'min' }); $('#open').onclick = () => tell({ cmd: 'open' });
+document.addEventListener('mousedown', (e) => { if (!e.button && e.target.closest('[data-drag]') && !e.target.closest('button')) tell({ cmd: 'drag' }); });
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && document.activeElement === document.body) $(`#p${S.step} .go:not(.soft)`)?.click(); if (e.ctrlKey && /^[+=\-0rp]$/i.test(e.key)) e.preventDefault(); });
+
+/* ---------- what the setup program answers ---------- */
+function hear(m) {
+  if (m.init) { Object.assign(S, m.init); if (!LOOKS[S.look]) S.look = 'night'; if (!SIDES.some((q) => q[0] === S.side)) S.side = 'bottom'; document.documentElement.classList.toggle('glass', !!S.glass); if (S.installed) { $('#quick').hidden = false; $('#install').textContent = 'Update'; } folders(); ask(); document.fonts.load('700 20px "Roam Marker"').finally(() => requestAnimationFrame(() => requestAnimationFrame(() => tell({ cmd: 'drawn' })))); }
+  if (m.dir) { S.dir = m.dir; folders(); ask(); }
+  if ('ok' in m) { S.wait = !m.ok; $('#say').textContent = m.say || ''; paint(); }
+  if (m.p != null) goal = Math.max(goal, m.p);
+  if (m.doing) $('#doing').textContent = m.doing;
+  if (m.done) { goal = 100; S.over = true; $('#fin').textContent = S.installed ? 'Up to date' : 'Ready to draw'; $('#finsub').textContent = `${LOOKS[S.look][0]}, just as you set it`; }
+  if (m.fail) { $('#bad').textContent = m.title || 'That did not work'; $('#badsub').textContent = m.fail; S.close = !!m.close; $('#retry').textContent = m.close ? 'Close it and continue' : 'Try again'; cancelAnimationFrame(raf2); go(5); }
+}
+host?.addEventListener('message', (e) => hear(e.data));
+
+/* ---------- the logo is the progress ---------- */
+let goal = 0, shown = 0, line = 0, raf2 = 0, last = 0;
+const pen = (v) => { $('.pen').style.strokeDashoffset = 100 - v; $('.pen').style.opacity = v > 0.2 ? 1 : 0; $('#pct').textContent = Math.round(v) + '%'; $('#pct').setAttribute('aria-valuenow', Math.round(v)); };
+function drawLine() {
+  cancelAnimationFrame(raf2); last = performance.now();
+  // It follows the real progress, never faster than a hand could draw, so even a quick install shows the whole line.
+  const f = (t) => { const dt = Math.min(0.05, (t - last) / 1000); last = t; shown = Math.min(shown + Math.min((goal - shown) * 5, 62) * dt, 100); if (goal === 100 && shown > 99.3) shown = 100; pen(shown); if (shown < 100) raf2 = requestAnimationFrame(f); else if (S.over) setTimeout(() => go(4), 260); else raf2 = requestAnimationFrame(f); };
+  raf2 = requestAnimationFrame(f);
+}
+
+/* ---------- the living board ---------- */
+// One loop, worked out from the time alone: write a note, stretch the picture, move a note, draw a line, then put it all back.
+const ease = (k) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2), part = (t, a, b) => clamp((t - a) / (b - a), 0, 1), E = (t, a, b) => ease(part(t, a, b)), mix = (a, b, k) => a + (b - a) * k;
+const LOOP = 17, WORDS = 'Book the small hotel', still = matchMedia('(prefers-reduced-motion:reduce)');
+const put = (id, x, y, r = 0, s = 1) => { $(id).style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) rotate(${r}deg) scale(${s})`; };
+const dash = (id, a, b = 0) => { const e = $(id).style, n = clamp(a, 0, 100), s = clamp(b, 0, 100); e.strokeDasharray = `${Math.max(0, n - s)} 300`; e.strokeDashoffset = -s; e.opacity = n - s > 0.3 ? 1 : 0; };
+const along = (id, k) => { const p = $(id), q = p.getPointAtLength(p.getTotalLength() * k); return [q.x, q.y]; };
+let raf = 0, t0 = 0, tool = -1;
+function board(t) {
+  // Where things are. The picture sits between the two notes and is stretched from its lower right corner.
+  const grow = E(t, 4.6, 6.6) - E(t, 13.9, 15.3), pw = mix(108, 176, grow), ph = pw * 150 / 196, px = 216, py = 176;
+  const go2 = E(t, 7.9, 9.1) - E(t, 14.1, 15.5), nx = mix(214, 222, go2), ny = mix(300, 316, go2), tilt = mix(2, -2, go2);
+  put('#title', 44, 38, -1); put('#pic', px, py - 60 + 10); $('#pic').style.width = pw + 'px'; $('#pic').style.height = ph + 'px'; $('#sun').setAttribute('cy', 42 + 5 * Math.sin((t / LOOP) * Math.PI * 4)); $('#size').textContent = `${Math.round(pw * 2)} × ${Math.round(ph * 2)}`;
+  const typed = Math.round(WORDS.length * (part(t, 1, 3.4) - part(t, 15.4, 16.4))), w = WORDS.slice(0, typed); if ($('#typed').textContent !== w) $('#typed').textContent = w; $('#caret').style.opacity = t > 0.5 && t < 4 ? (t > 3.5 && t % 0.8 > 0.4 ? 0 : 1) : 0;
+  put('#n1', 46, 156, -1.5); put('#n2', nx, ny, tilt);
+  dash('#under', 100); const rub = part(t, 15.2, 16.2) * 100, ink = part(t, 10.2, 12.6); dash('#arrow', part(t, 7, 7.5) * 100, rub); dash('#head', part(t, 7.45, 7.7) * 100, rub); dash('#loop', ink * 100, rub);
+  const corner = [px + pw, py - 50 + ph], hold = [nx + 62, ny + 78], from = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k)]; let c;
+  const penAt = along('#loop', ink), rest = [300, 462];
+  if (t < 0.8) c = from(rest, [150, 262], E(t, 0, 0.8)); else if (t < 3.7) c = [150, 262]; else if (t < 4.6) c = from([150, 262], corner, E(t, 3.7, 4.5)); else if (t < 6.9) c = corner; else if (t < 7.9) c = from(corner, hold, E(t, 6.9, 7.8)); else if (t < 9.3) c = hold; else if (t < 10.2) c = from(hold, along('#loop', 0), E(t, 9.3, 10.1)); else if (t < 12.7) c = penAt; else c = from(along('#loop', 1), rest, E(t, 12.9, 13.9));
+  put('#cursor', c[0] - 4, c[1] - 3);
+  $('#pic').classList.toggle('show', t > 4.4 && t < 7); $('#n2').classList.toggle('show', t > 7.8 && t < 9.4); $('#n1').classList.toggle('show', t > 0.8 && t < 3.8);
+  const n = t < 3.8 ? 1 : t < 9.6 ? 0 : t < 12.9 ? 4 : 0; if (n !== tool) { tool = n; [...$('.dock').children].forEach((e, k) => e.classList.toggle('on', k === n)); }
+}
+function wake() { if (raf) return; if (still.matches) return board(9.8); t0 ||= performance.now(); const f = (n) => { raf = 0; if (S.step > 2 && n - t0 > 0 && $('.stage').getAnimations().length === 0) return; board(((n - t0) / 1000) % LOOP); raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }
+
+// The page is drawn for 860 by 556. Windows' text size setting makes everything larger, so the window is asked to grow along.
+// Where it can't, as on a small screen, the page gets smaller instead, so that nothing is ever cut off.
+function fit() { document.body.style.zoom = Math.min(1, innerWidth / 860, innerHeight / 556); }
+let dpr = 0; const sized = () => { fit(); if (dpr !== devicePixelRatio) { dpr = devicePixelRatio; tell({ cmd: 'scale', v: dpr }); } };
+addEventListener('resize', sized); sized();
+
+$('.dock').innerHTML = TOOLS.map((n) => `<span>${icon(n)}</span>`).join('');
+window.setup = { hear, board, go, S, stop: () => { cancelAnimationFrame(raf); raf = -1; } };
+paint(); folders(); go(0); tell({ cmd: 'ready' });
+</script>
+</body>
+</html>
