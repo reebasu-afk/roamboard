@@ -8,7 +8,7 @@ Roamboard is an endless whiteboard for Windows. Sketches, sticky notes, pictures
 
 It's free and needs Windows 10 or 11, 64-bit. It installs for your Windows account only, so you don't need an administrator password. To remove it, go to **Settings > Apps > Installed apps**. Your boards stay on your PC when you do.
 
-> **Windows may show "Windows protected your PC".** Roamboard isn't code-signed, so Windows doesn't recognize the publisher. If you're happy to run it, choose **More info > Run anyway**. PCs with Smart App Control turned on may block it.
+> **Windows may show "Windows protected your PC".** Roamboard isn't code-signed, so Windows doesn't recognize the publisher. If you're happy to run it, choose **More info > Run anyway**. PCs with Smart App Control turned on may block it. You can also read the code here and [build it yourself](#build-it-yourself).
 
 ## Everything on one board
 
@@ -49,6 +49,35 @@ Coming from 0.12.0, download the new version here once and run it over the old o
 
 Open a [new issue](../../issues/new) with your Windows version, your Roamboard version and what you were doing.
 
+## Build it yourself
+
+You need [Node.js](https://nodejs.org) 22 or newer. In the project folder, run:
+
+```
+npm ci
+npm start
+```
+
+This opens Roamboard from the code. To run the tests, use `npx playwright install chromium` once and then `npm test`. They drive the real app and need a display (`xvfb-run` on Linux).
+
+To make the installer, you also need the [.NET SDK](https://dotnet.microsoft.com/download) 8 or newer and NSIS, which `npx electron-builder --win nsis` downloads once. Then run `npm run dist`. The result is in `dist`.
+
+| Folder | What's in it |
+|---|---|
+| `src/main` | The window, files on disk, printing and updates |
+| `src/ui` | The boards, tools, menus and themes |
+| `setup` | The setup window |
+| `scripts` | Building the app, the installer, the shapes and the marker font |
+| `assets` | The icon and the marker font |
+| `test` | The tests |
+| `docs` | The website |
+
 ## Credits
 
 Roamboard is made by [reebasu-afk](https://github.com/reebasu-afk).
+
+It uses [Electron](https://www.electronjs.org), icons and shapes from [Phosphor Icons](https://phosphoricons.com), and [Paper.js](http://paperjs.org), [PDF.js](https://mozilla.github.io/pdf.js/), [perfect-freehand](https://github.com/steveruizok/perfect-freehand), [three.js](https://threejs.org) and [fflate](https://github.com/101arrowz/fflate). The marker font is made from Kalam and Caveat.
+
+## License
+
+[MIT](LICENSE). The marker font is under the [SIL Open Font License](assets/marker/OFL.txt).
