@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Roamboard for Windows</title>
+<meta name="claude:search" content="Landing page for Roamboard, an endless whiteboard app for Windows. A sunny yellow desk picture with a download button, highlight features shown with real app pictures, a theme switcher to click through, and install help.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="An endless whiteboard for Windows 10 and 11. Free download, no account.">
+<meta property="og:title" content="Roamboard">
+<meta property="og:description" content="An endless whiteboard for Windows. Free download, no account.">
+<meta property="og:image" content="https://reebasu-afk.github.io/roamboard/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg">
+<style>
+@font-face{font-family:Inter;font-weight:500;src:url(fonts/inter-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Inter;font-weight:600;src:url(fonts/inter-latin-600-normal.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--ink:#1c1a16;--soft:#5c574c;--sun:#d8ab68;--blue:#1f3f60;--coral:#dc8468;--g:max(5vw,20px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:500 17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+h1,h2,h3{font-weight:600;letter-spacing:-.025em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,6.2vw,92px)}
+h2{font-size:clamp(32px,4.2vw,58px)}
+h3{font-size:21px;letter-spacing:-.01em;line-height:1.25;margin-bottom:6px}
+p{margin:0;max-width:56ch}
+:focus-visible{outline:3px solid #1c1a16;outline-offset:3px}
+nav{position:absolute;inset:0 0 auto;z-index:1;display:flex;align-items:center;gap:28px;padding:18px var(--g)}
+nav a{text-decoration:none;min-height:44px;display:flex;align-items:center;gap:10px}
+nav a:first-child{font-weight:600;margin-right:auto}
+nav img{height:24px;width:auto;filter:invert(1)}
+.btn{display:inline-flex;align-items:center;min-height:56px;padding:0 28px;border-radius:28px;background:var(--ink);color:#fff;font-weight:600;text-decoration:none}
+.btn:hover{background:var(--blue)}
+.small{font-size:15px}
+.hero{position:relative;background:var(--sun)}
+.hero picture img{width:100%}
+.say{position:absolute;left:var(--g);top:clamp(96px,11vw,190px);width:38vw;display:grid;gap:20px;justify-items:start}
+.say p{font-size:clamp(17px,1.5vw,21px);max-width:30ch}
+.say .small{font-size:15px;max-width:none}
+.band{padding:clamp(64px,8vw,120px) var(--g)}
+.in{max-width:1320px;margin:auto}
+.wheel{background:var(--blue);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:center}
+.wheel div{padding:48px 4vw 48px var(--g);display:grid;gap:18px}
+.wheel p{color:#d3dfe9}
+.wheel img{width:100%;height:100%;min-height:380px;object-fit:cover}
+.head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px 6vw;align-items:end;margin-bottom:clamp(24px,3vw,40px)}
+.head p,.more p{color:var(--soft)}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.pick button{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 18px 0 12px;border:0;border-radius:23px;background:#efeeea;color:var(--ink);font:600 16px Inter,system-ui,sans-serif;cursor:pointer}
+.pick button:hover{background:#e2e0d9}
+.pick button[aria-pressed=true]{background:var(--ink);color:#fff}
+.pick i{width:22px;height:22px;border-radius:50%;border:2px solid #fff}
+.shots{position:relative;aspect-ratio:16/10;border-radius:clamp(10px,1.3vw,18px);overflow:hidden;box-shadow:0 0 0 1px #0002,0 24px 60px -20px #0005}
+.shots img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s}
+.shots img.on{opacity:1}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.two article{display:flex;flex-direction:column}
+.two div{padding:clamp(40px,5vw,72px) var(--g) clamp(20px,2vw,32px);display:grid;gap:14px;flex:1;align-content:start}
+.two h2{font-size:clamp(30px,3.3vw,46px)}
+.two img{width:100%}
+.hold{background:var(--coral)}
+.mix{background:#fff;box-shadow:inset 0 1px #0000001a}
+.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,3.6vw,52px) 5vw}
+.get{background:var(--sun)}
+.get .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px 6vw;align-items:start}
+.get .in>div{display:grid;gap:16px;justify-items:start}
+footer{padding:14px var(--g) 28px;background:var(--sun);display:flex;flex-wrap:wrap;gap:0 28px;align-items:center;font-size:15px}
+footer a{min-height:44px;display:flex;align-items:center}
+@media(max-width:900px){.more{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){.hero{padding-top:92px}.say{top:auto;left:auto;width:auto;padding:0 var(--g) 28px;position:relative;z-index:1}}
+@media(min-width:761px) and (max-width:1000px){.hero picture img{margin-top:-20vw;-webkit-mask:linear-gradient(transparent,#000 30%);mask:linear-gradient(transparent,#000 30%)}}
+@media(max-width:760px){.wheel,.head,.two,.get .in{grid-template-columns:minmax(0,1fr)}.wheel div{padding:56px 20px 32px}.wheel img{min-height:0}nav .opt{display:none}}
+@media(max-width:520px){.more{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.shots img{transition:none}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="#top"><img src="logo.svg" alt="" width="28" height="24">Roamboard</a>
+  <a class="opt" href="#highlights">Highlights</a>
+  <a href="#get">Download</a>
+</nav>
+<main id="top">
+<header class="hero">
+  <div class="say">
+    <h1>Room for every idea.</h1>
+    <p>An endless whiteboard for Windows. Sketch it, note it, plan it, then go and build it.</p>
+    <a class="btn" href="https://github.com/reebasu-afk/roamboard/releases/latest/download/Roamboard-Setup.exe">Download for Windows</a>
+    <p class="small">Free. Windows 10 and 11, 64-bit.</p>
+  </div>
+  <picture>
+    <source media="(max-width:760px)" srcset="img/hero-phone.webp" width="1100" height="1000">
+    <img src="img/hero-2880.webp" srcset="img/hero-1440.webp 1440w,img/hero-2880.webp 2880w" sizes="100vw" width="2880" height="1536" alt="A laptop on a sunny yellow desk shows a Roamboard plan for a treehouse. The finished model stands beside it.">
+  </picture>
+</header>
+
+<section class="wheel" id="highlights">
+  <div>
+    <h2>Every tool, one key.</h2>
+    <p>Hold Alt and the tool wheel opens around your pointer. Point at a pen, a colour or a size, then let go. No click, no trip to the toolbar.</p>
+  </div>
+  <img loading="lazy" src="img/wheel.webp" width="1760" height="1100" alt="The round tool wheel open over a treehouse drawing, with pens and colours fanned out">
+</section>
+
+<section class="band"><div class="in">
+  <div class="head"><h2>One board, any mood.</h2><p>Themes change the board, the windows and the menus together. A single board can also keep a background of its own.</p></div>
+  <div class="pick" role="group" aria-label="Theme">
+    <button type="button" id="t-plan" aria-pressed="true"><i style="background:#27486b"></i>Blueprint</button><button type="button" id="t-white" aria-pressed="false"><i style="background:#ffffff"></i>Whiteboard</button><button type="button" id="t-kraft" aria-pressed="false"><i style="background:#c4a680"></i>Kraft paper</button><button type="button" id="t-wood" aria-pressed="false"><i style="background:#6a4a35"></i>Wooden board</button><button type="button" id="t-night" aria-pressed="false"><i style="background:#0e1f29"></i>Night blue</button>
+  </div>
+  <div class="shots">
+    <img class=on id="s-plan" src="img/t-plan.webp" width="2000" height="1250" alt="The treehouse board in the Blueprint theme"><img loading=lazy id="s-white" src="img/t-white.webp" width="2000" height="1250" alt="The treehouse board in the Whiteboard theme" aria-hidden=true><img loading=lazy id="s-kraft" src="img/t-kraft.webp" width="2000" height="1250" alt="The treehouse board in the Kraft paper theme" aria-hidden=true><img loading=lazy id="s-wood" src="img/t-wood.webp" width="2000" height="1250" alt="The treehouse board in the Wooden board theme" aria-hidden=true><img loading=lazy id="s-night" src="img/t-night.webp" width="2000" height="1250" alt="The treehouse board in the Night blue theme" aria-hidden=true>
+  </div>
+</div></section>
+
+<section class="two">
+  <article class="hold">
+    <div><h2>Draw it rough. Hold still.</h2><p>Keep the pen down for a moment at the end of a stroke and it turns into a clean shape.</p></div>
+    <img loading="lazy" src="img/hold.webp" width="1600" height="1000" alt="A wobbly circle, star and square above their clean versions">
+  </article>
+  <article class="mix">
+    <div><h2>Everything in one place.</h2><p>Pictures, tables, sticky notes and drawings sit side by side, and lines keep them connected.</p></div>
+    <img loading="lazy" src="img/mix.webp" width="1600" height="1000" alt="A picture, a parts table and sticky notes next to each other on a board">
+  </article>
+</section>
+
+<section class="band"><div class="in more">
+  <div><h3>Endless in every direction</h3><p>Zoom out for the whole project, zoom in on one line. Text and drawings stay sharp.</p></div><div><h3>More than 1,200 shapes</h3><p>Search them, join them, cut them out or bend their points.</p></div><div><h3>Files on the board</h3><p>Drop in PDFs, videos or any other file. Space opens a preview.</p></div><div><h3>Scenes to present</h3><p>Save views of a board and step through them full screen.</p></div><div><h3>Easy to hand over</h3><p>Export a board as a PDF, a picture, or a file others can open in Roamboard.</p></div><div><h3>Yours alone</h3><p>Boards are stored on your PC. No account and no usage data.</p></div>
+</div></section>
+
+<section class="band get" id="get"><div class="in">
+  <div><h2>Start with one note.</h2><a class="btn" href="https://github.com/reebasu-afk/roamboard/releases/latest/download/Roamboard-Setup.exe">Download for Windows</a><p class="small">Version 0.12.0, 110 MB. Windows 10 and 11, 64-bit.</p></div>
+  <div><h3>If Windows shows a warning</h3><p>Roamboard isn't signed with a paid certificate yet, so Windows may say it protected your PC. Choose <b>More info</b>, then <b>Run anyway</b>. PCs with Smart App Control turned on may block it.</p></div>
+</div></section>
+</main>
+<footer><span style="margin-right:auto">Roamboard</span><a href="https://github.com/reebasu-afk/roamboard/releases">All versions</a><a href="https://github.com/reebasu-afk/roamboard/issues">Report a problem</a></footer>
+<script>
+const looks = ['plan', 'white', 'kraft', 'wood', 'night'];
+for (const k of looks) document.getElementById('t-' + k).onclick = () => {
+  for (const n of looks) {
+    document.getElementById('t-' + n).setAttribute('aria-pressed', n === k);
+    const s = document.getElementById('s-' + n); s.classList.toggle('on', n === k); s.toggleAttribute('aria-hidden', n !== k); s.loading = 'eager';
+  }
+};
+</script>
+</body>
+</html>
