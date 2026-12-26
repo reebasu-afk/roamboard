@@ -1,0 +1,33 @@
+// The setup page with a stand-in for the setup program: every step, what it asks the program to do, and that the logo waits for Install.
+import assert from 'assert/strict'; import { chromium } from 'playwright'; import { createRequire } from 'module'; import path from 'path';
+const { page: html } = createRequire(import.meta.url)('../scripts/setup-ui.js'), exe = process.env.CHROME || undefined;
+const b = await chromium.launch({ executablePath: exe }), U = 'C:\\Users\\You\\AppData\\Local\\Programs\\Roamboard';
+const open = async (init = {}, o = {}) => { const p = await b.newPage({ viewport: { width: 860, height: 556 }, ...o }); p.errors = []; p.on('pageerror', (e) => p.errors.push(e.message)); p.on('console', (m) => m.type() === 'error' && p.errors.push(m.text()));
+  await p.addInitScript(([init, U]) => { window.sent = []; window.demo = (m) => { sent.push(m); if (m.cmd === 'ready') setTimeout(() => setup.hear({ init: { look: 'night', side: 'bottom', desk: true, dir: U, dirs: [[U, 'Recommended'], ['D:\\Apps\\Roamboard', '412 GB free']], installed: false, ...init } })); if (m.cmd === 'check') setTimeout(() => setup.hear(m.dir[0] === 'X' ? { ok: false, say: 'Not there.' } : { ok: true })); if (m.cmd === 'browse') setTimeout(() => setup.hear({ dir: 'X:\\Roamboard' })); }; }, [init, U]);
+  await p.goto('about:blank'); await p.setContent(html()); await p.waitForFunction(() => window.sent?.some((m) => m.cmd === 'drawn')); return p; };
+const last = (p, c) => p.evaluate((c) => sent.filter((m) => m.cmd === c).at(-1), c), pen = (p) => p.evaluate(() => 100 - parseFloat(document.querySelector('.pen').style.strokeDashoffset || 100)), step = (p) => p.evaluate(() => document.body.dataset.step), shot = (p, n) => process.env.SHOTS && p.screenshot({ path: path.join(process.env.SHOTS, n + '.png') });
+
+let p = await open(); await p.click('[data-v=wood]'); await shot(p, 'setup-1'); await p.click('#p0 [data-to="1"]'); await p.click('[data-v=left]'); await p.waitForTimeout(600); await shot(p, 'setup-2'); await p.click('#p1 [data-to="2"]');
+await p.click('[data-v=browse]'); await p.waitForFunction(() => document.querySelector('#say').textContent === 'Not there.'); assert.ok(await p.isDisabled('#install')); assert.equal(await p.locator('.dirs button').count(), 4); await p.waitForTimeout(500); await shot(p, 'setup-3');
+const low = await p.evaluate(() => document.querySelector('#say').getBoundingClientRect().bottom <= document.querySelector('#install').getBoundingClientRect().top); assert.ok(low, 'the note stays clear of the buttons');
+await p.click('.dirs button:nth-child(2)'); await p.waitForFunction(() => !document.querySelector('#install').disabled); await p.click('#desk'); assert.equal(await pen(p), 0, 'nothing of the logo before Install');
+await p.click('#install'); const m = await last(p, 'install'); assert.deepEqual(m, { cmd: 'install', dir: 'D:\\Apps\\Roamboard', look: 'wood', side: 'left', desk: false, close: false });
+await p.waitForTimeout(300); assert.equal(await pen(p), 0); await p.evaluate(() => setup.hear({ p: 40 })); await p.waitForTimeout(1600); const half = await pen(p); assert.ok(half > 37 && half <= 40, `the line follows the progress (${half})`); await shot(p, 'setup-4');
+await p.evaluate(() => setup.hear({ p: 30 })); await p.waitForTimeout(200); assert.ok((await pen(p)) >= half, 'never backwards'); await p.evaluate(() => setup.hear({ done: true })); await p.waitForFunction(() => document.body.dataset.step === '4'); await p.waitForTimeout(900); await shot(p, 'setup-5');
+assert.match(await p.innerText('#p4'), /Ready to draw\s+Wooden board/); await p.click('#open'); assert.ok(await last(p, 'open')); assert.deepEqual(p.errors, []); console.log('ok   a new install, step by step');
+
+p = await open({ installed: true, look: 'kraft', side: 'top', glass: true }); assert.equal(await p.getAttribute('[data-v=kraft]', 'aria-checked'), 'true'); await p.waitForTimeout(500); await shot(p, 'setup-6'); await p.click('#quick'); assert.equal((await last(p, 'install')).look, 'kraft');
+await p.evaluate(() => setup.hear({ title: 'Roamboard is open', fail: 'It has to close for a moment.', close: true })); await p.waitForTimeout(500); assert.equal(await step(p), '5'); await shot(p, 'setup-7'); await p.click('#retry'); assert.equal((await last(p, 'install')).close, true); assert.equal(await step(p), '3'); assert.equal(await pen(p), 0);
+await p.evaluate(() => setup.hear({ done: true })); await p.waitForFunction(() => document.body.dataset.step === '4'); assert.match(await p.innerText('#p4'), /Up to date/); assert.deepEqual(p.errors, []); console.log('ok   an update, with the app still open');
+
+p = await open({}, { reducedMotion: 'reduce' }); const a = await p.screenshot(); await p.waitForTimeout(900); assert.ok(a.equals(await p.screenshot())); console.log('ok   nothing moves when Windows is set to reduce motion');
+p = await open(); await p.keyboard.press('Tab'); await p.keyboard.press('Tab'); await p.keyboard.press('Tab'); await p.keyboard.press('ArrowRight'); assert.equal(await p.getAttribute('[data-v=graphite]', 'aria-checked'), 'true'); await p.focus('#p0 [data-to="1"]'); await p.keyboard.press('Enter'); assert.equal(await step(p), '1'); console.log('ok   works from the keyboard');
+// Windows' text size setting, or a small screen, leaves the page less room than it was drawn for.
+for (const [w, h] of [[782, 505], [640, 440], [860, 556]]) {
+  p = await open({}, { viewport: { width: w, height: h } }); const whole = (q) => p.evaluate(([q, w, h]) => { const r = document.querySelector(q).getBoundingClientRect(), b = document.querySelector('.board').getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= w && r.bottom <= h && (q !== '.dock' || (r.bottom <= b.bottom && r.right <= b.right)); }, [q, w, h]);
+  assert.ok(await last(p, 'scale')); await p.click('#p0 [data-to="1"]'); for (const s of ['left', 'top', 'right', 'bottom']) { await p.click(`[data-v=${s}]`); await p.waitForTimeout(650); assert.ok(await whole('.dock'), `the toolbar is whole at the ${s}, ${w} by ${h}`); }
+  await p.click('#p1 [data-to="2"]'); await p.click('[data-v=browse]'); await p.waitForFunction(() => document.querySelector('#say').textContent); await p.evaluate(() => setup.hear({ ok: false, say: 'That Roamboard folder already holds other files. Please choose another one.' })); await p.waitForTimeout(500); assert.ok(await whole('#install'), 'and so are the buttons');
+  assert.ok(await p.evaluate(() => document.querySelector('#say').getBoundingClientRect().bottom <= document.querySelector('#install').getBoundingClientRect().top)); await shot(p, 'setup-small-' + w);
+}
+console.log('ok   nothing is cut off with larger text or on a small screen');
+await b.close();
