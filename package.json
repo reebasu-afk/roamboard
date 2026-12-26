@@ -1,0 +1,51 @@
+{
+  "name": "roamboard",
+  "productName": "Roamboard",
+  "version": "0.13.0",
+  "description": "An endless whiteboard for Windows",
+  "author": "reebasu-afk",
+  "license": "MIT",
+  "private": true,
+  "main": "src/main/main.js",
+  "scripts": {
+    "build": "node scripts/library.js && node scripts/bundle.js",
+    "start": "npm run build && electron .",
+    "test": "node test/setup.mjs && node test/restart.mjs && node test/update.mjs && node test/e2e.mjs",
+    "dist": "npm run build && electron-builder --win --x64 && node scripts/installer.js"
+  },
+  "devDependencies": {
+    "@fontsource/caveat": "^5.3.1",
+    "@fontsource/kalam": "^5.3.1",
+    "@phosphor-icons/core": "^2.1.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "paper": "^0.17.0",
+    "pdfjs-dist": "^6.5.438",
+    "perfect-freehand": "^1.2.3",
+    "playwright": "^1.66.1",
+    "three": "^0.188.0"
+  },
+  "build": {
+    "appId": "app.roamboard.desktop",
+    "files": [
+      "src/main/**",
+      "build-ui/**",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "win": {
+      "target": [
+        "dir"
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "electronLanguages": [
+      "en-US"
+    ]
+  }
+}
